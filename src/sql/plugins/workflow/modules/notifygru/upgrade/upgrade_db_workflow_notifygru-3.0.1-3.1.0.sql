@@ -144,3 +144,8 @@ ALTER TABLE workflow_task_notify_gru_history
     MODIFY COLUMN message_email MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
     MODIFY COLUMN message_sms MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
     MODIFY COLUMN message_broadcast MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL;
+
+-- changeset workflow-notifygru:upgrade_db_workflow_notifygru-3.0.1-3.1.0-generic-status
+-- preconditions onFail:MARK_RAN onError:WARN
+-- comment: demand_status now holds the generic status of the demand (EnumGenericStatus of library-grubusiness). The former "Closed demand" checkbox (1) becomes CLOSED (15)
+UPDATE workflow_task_notify_gru_cf SET demand_status = 15 WHERE demand_status = 1;

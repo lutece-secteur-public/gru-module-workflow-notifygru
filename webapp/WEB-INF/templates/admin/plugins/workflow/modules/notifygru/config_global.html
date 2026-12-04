@@ -17,10 +17,3 @@
 		</#list>
   </@fieldSet>
 </#if>
-<@fieldSet legend='#i18n{module.workflow.notifygru.task_notify_gru_config.label_demand_status}' legendClass='form-label'>
- <#if config.demandStatus = 1>
-	<@checkBox name='demand_status' id='demand_status' labelFor='demand_status' labelKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_demand_status_helper}' checked=true mandatory=false />
- <#else>
-	<@checkBox name='demand_status' id='demand_status' labelFor='demand_status' labelKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_demand_status_helper}' mandatory=false /> 
- </#if>
-</@fieldSet>

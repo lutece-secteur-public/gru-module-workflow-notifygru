@@ -29,6 +29,10 @@
 	 </#if>
 	 </@div>
 </header>
+<#-- Generic status of the demand: common to every notification of the task -->
+<@formGroup labelFor='generic_status' labelKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_generic_status}' helpKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_generic_status_helper}' mandatory=true>
+	<@select name='generic_status' items=list_generic_status default_value='${(config.demandStatus > 0)?then(config.demandStatus?c, "")}' />
+</@formGroup>
 <section>
 	<@tabs>
 		<@tabList id='tabs'>
