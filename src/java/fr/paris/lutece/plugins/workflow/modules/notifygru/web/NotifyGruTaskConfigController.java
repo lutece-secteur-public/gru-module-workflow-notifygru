@@ -608,6 +608,7 @@ public class NotifyGruTaskConfigController
 
             fillConfigWithGlobalConfig( );
             fillConfigWithCrmStatus( );
+            fillConfigWithGenericStatus( );
             saveConfig( );
 
             return null;
