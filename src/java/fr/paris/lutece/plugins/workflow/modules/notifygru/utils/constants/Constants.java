@@ -52,7 +52,7 @@ public final class Constants
     public static final String MARK_ID_DEMAND_TYPE = "demand_type_id";
     public static final String MARK_DEMAND_MAX_STEP = "demand_max_step";
     public static final String MARK_DEMAND_USER_CURRENT_STEP = "demand_user_current_step";
-    public static final String MARK_DEMAND_STATUS = "demand_status";
+    public static final String MARK_LIST_GENERIC_STATUS = "list_generic_status";
 
     // MARKERS USERDASHBOARD
     public static final String MARK_STATUS_TEXT_USERDASHBOARD = "status_text";
@@ -146,6 +146,7 @@ public final class Constants
 
     // MESSAGES
     public static final String MESSAGE_MANDATORY_ONGLET = "module.workflow.notifygru.message.mandatory.onglet";
+    public static final String MESSAGE_MANDATORY_GENERIC_STATUS = "module.workflow.notifygru.message.mandatory.generic_status";
     public static final String MESSAGE_MANDATORY_PROVIDER = "module.workflow.notifygru.message.mandatory.provider";
     public static final String MESSAGE_EQUAL_FIELD = "module.workflow.notifygru.message.equal.field";
     public static final String MESSAGE_ERROR_VALIDATION = "module.workflow.notifygru.message.error_validation";
@@ -242,7 +243,7 @@ public final class Constants
     // PARAMETERS ONGLET
     public static final String PARAMETER_SELECT_PROVIDER = "list_provider";
     public static final String PARAMETER_MARKER_PROVIDERS = "marker_providers";
-    public static final String PARAMETER_DEMAND_STATUS = "demand_status";
+    public static final String PARAMETER_GENERIC_STATUS = "generic_status";
     public static final String PARAMETER_BILLING_ACCOUNT_SMS = "billing_account_sms";
     public static final String PARAMETER_BILLING_GROUP_SMS = "billing_group_sms";
 
