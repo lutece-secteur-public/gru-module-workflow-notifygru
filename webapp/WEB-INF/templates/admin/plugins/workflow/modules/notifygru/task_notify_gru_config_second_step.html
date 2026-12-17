@@ -19,7 +19,7 @@
 			<@inputGroup>
 				<@select name='added_notification_config' items=list_notification_config default_value='0' />
 				<@inputGroupItem type='btn'>
-					<@button type='submit' name='apply' value='AddNotificationConfig' buttonIcon='plus' title='#i18n{module.workflow.notifygru.task_notify_gru_config.label_config_choose}' hideTitle=['all'] />
+					<@button type='submit' name='apply' value='AddNotificationConfig' buttonIcon='plus' params={ 'formnovalidate': 'formnovalidate' } title='#i18n{module.workflow.notifygru.task_notify_gru_config.label_config_choose}' hideTitle=['all'] />
 				</@inputGroupItem>
 			</@inputGroup>
 		</@formGroup>
@@ -32,6 +32,9 @@
 <#-- Generic status of the demand: common to every notification of the task -->
 <@formGroup labelFor='generic_status' labelKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_generic_status}' helpKey='#i18n{module.workflow.notifygru.task_notify_gru_config.label_generic_status_helper}' mandatory=true>
 	<@select name='generic_status' items=list_generic_status default_value='${(config.demandStatus > 0)?then(config.demandStatus?c, "")}' />
+	<#if config.demandStatus lte 0>
+	<@alert color='warning' class='mt-2 mb-0' id='generic_status_missing'>#i18n{module.workflow.notifygru.task_notify_gru_config.label_generic_status_missing}</@alert>
+	</#if>
 </@formGroup>
 <section>
 	<@tabs>
@@ -104,8 +107,8 @@
 			</@formGroup>
 		</@modalBody>
 		<@modalFooter>
-			<@button type='submit' name='apply' value='saveAdvancedConfig' buttonIcon='check' title='#i18n{workflow.modify_task.button_save}' />
-			<@button type='submit' name='apply' value='cancelAdvancedConfig' buttonIcon='times' title='#i18n{workflow.modify_task.button_cancel}' color='default' />
+			<@button type='submit' name='apply' value='saveAdvancedConfig' buttonIcon='check' params={ 'formnovalidate': 'formnovalidate' } title='#i18n{workflow.modify_task.button_save}' />
+			<@button type='submit' name='apply' value='cancelAdvancedConfig' buttonIcon='times' params={ 'formnovalidate': 'formnovalidate' } title='#i18n{workflow.modify_task.button_cancel}' color='default' />
 		</@modalFooter>
 	</@modal>
 </section>
