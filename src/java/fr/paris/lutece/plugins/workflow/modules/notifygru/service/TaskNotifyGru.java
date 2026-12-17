@@ -51,6 +51,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
 
+import fr.paris.lutece.api.user.User;
 import fr.paris.lutece.plugins.grubusiness.business.customer.Customer;
 import fr.paris.lutece.plugins.grubusiness.business.demand.Demand;
 import fr.paris.lutece.plugins.grubusiness.business.notification.BackofficeNotification;
@@ -73,6 +74,7 @@ import fr.paris.lutece.plugins.workflow.service.provider.MarkerProviderService;
 import fr.paris.lutece.plugins.workflow.service.provider.ProviderManagerUtil;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceHistory;
+import fr.paris.lutece.plugins.workflowcore.business.state.State;
 import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
 import fr.paris.lutece.plugins.workflowcore.service.provider.IMarkerProvider;
 import fr.paris.lutece.plugins.workflowcore.service.provider.IProvider;
@@ -117,12 +119,39 @@ public class TaskNotifyGru extends SimpleTask
     /**
      * {@inheritDoc}
      *
-     * @param nIdResourceHistory
-     * @param request
-     * @param locale
+     * Without alternative state on the action, a failure is not returned: it would leave the resource stuck in its current state.
      */
     @Override
-    public void processTask( int nIdResourceHistory, HttpServletRequest request, Locale locale )
+    public boolean processTaskWithResult( int nIdResource, String strResourceType, int nIdResourceHistory, HttpServletRequest request, Locale locale,
+            User user )
+    {
+        boolean bSuccess = sendNotification( nIdResourceHistory, request );
+
+        return bSuccess || !hasAlternativeState( );
+    }
+
+    /**
+     * Tells if the action of the task has an alternative state.
+     *
+     * @return true if an alternative state is configured
+     */
+    private boolean hasAlternativeState( )
+    {
+        State alternativeState = getAction( ).getAlternativeStateAfter( );
+
+        return alternativeState != null && alternativeState.getId( ) > 0;
+    }
+
+    /**
+     * Builds and sends the notification, and saves its history. An error status is a failure even if the notifier gives no error detail.
+     *
+     * @param nIdResourceHistory
+     *            the resource history id
+     * @param request
+     *            the request
+     * @return false if the notification could not be sent, true if it was sent or if there was nothing to send
+     */
+    private boolean sendNotification( int nIdResourceHistory, HttpServletRequest request )
     {
         /* Task Config form cache, it can't be null due to getNotifyGruConfigFromCache algorithm */
         TaskNotifyGruConfig config = _notifyGruCacheService.getNotifyGruConfigFromCache( _taskNotifyGruConfigService, this.getId( ) );
@@ -134,7 +163,7 @@ public class TaskNotifyGru extends SimpleTask
         if ( providerManager == null )
         {
             AppLogService.error( "Task id {} : Unable to retrieve the provider manager '{}'", this.getId( ), strProviderManagerId );
-            return;
+            return false;
         }
 
         ResourceHistory resourceHistory = _resourceHistoryService.findByPrimaryKey( nIdResourceHistory );
@@ -143,7 +172,7 @@ public class TaskNotifyGru extends SimpleTask
         if ( provider == null )
         {
             AppLogService.error( "Task id {} : Unable to retrieve the provider '{}'", this.getId( ), config.getIdSpringProvider( ) );
-            return;
+            return false;
         }
 
         NotifyGruHistory notifyGruHistory = new NotifyGruHistory( );
@@ -216,19 +245,28 @@ public class TaskNotifyGru extends SimpleTask
         // crm status id
         notifyGruHistory.setCrmStatusId( config.getCrmStatusId( ) );
 
+        boolean bSuccess = true;
+
         if ( !bNotifEmpty )
         {
             try
             {
                 NotifyGruResponse response = _notifyGruSenderService.send( notificationObject );
 
-                if ( response.getErrors( ) != null && !response.getErrors( ).isEmpty( ) )
+                boolean bHasErrors = response.getErrors( ) != null && !response.getErrors( ).isEmpty( );
+                bSuccess = !bHasErrors && !NotifyGruResponse.STATUS_ERROR.equals( response.getStatus( ) );
+
+                if ( !bSuccess )
                 {
                     EventHistory event = new EventHistory( );
 
                     event.setStatus( NotifyGruResponse.STATUS_ERROR );
-                    event.setCode( response.getErrors( ).get( 0 ).getStatus( ) );
-                    event.setMessage( response.getErrors( ).get( 0 ).getMessage( ) );
+
+                    if ( bHasErrors )
+                    {
+                        event.setCode( response.getErrors( ).get( 0 ).getStatus( ) );
+                        event.setMessage( response.getErrors( ).get( 0 ).getMessage( ) );
+                    }
 
                     notifyGruHistory.setEvent( event );
                 }
@@ -249,12 +287,12 @@ public class TaskNotifyGru extends SimpleTask
 
                         notifyGruHistory.setEvent( event );
                     }
-
-                _taskNotifyGruHistoryService.create( notifyGruHistory, WorkflowUtils.getPlugin( ) );
             }
             catch
             ( Exception e )
             {
+                bSuccess = false;
+
                 AppLogService.error( "Unable to send the notification : {}",e.getMessage(),e );
 
                 EventHistory event = new EventHistory( );
@@ -263,10 +301,12 @@ public class TaskNotifyGru extends SimpleTask
                 event.setMessage( e.getLocalizedMessage( ) );
 
                 notifyGruHistory.setEvent( event );
-
-                _taskNotifyGruHistoryService.create( notifyGruHistory, WorkflowUtils.getPlugin( ) );
             }
+
+            _taskNotifyGruHistoryService.create( notifyGruHistory, WorkflowUtils.getPlugin( ) );
         }
+
+        return bSuccess;
     }
 
     /**
