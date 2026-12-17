@@ -50,6 +50,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import fr.paris.lutece.plugins.grubusiness.business.notification.Event;
+import fr.paris.lutece.plugins.grubusiness.business.web.rs.EnumGenericStatus;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruResponse;
 import fr.paris.lutece.plugins.librarynotifygru.services.NotificationService;
@@ -82,6 +83,7 @@ public class TaskNotifyGruTest extends LuteceTestCase
     private static final int ID_NO_STATE = -1;
 
     private final List<NotifyGruHistory> _listHistory = new ArrayList<>( );
+    private final List<Notification> _listSent = new ArrayList<>( );
     private TaskNotifyGruConfig _config;
 
     /**
@@ -91,6 +93,7 @@ public class TaskNotifyGruTest extends LuteceTestCase
     public void initConfig( )
     {
         _listHistory.clear( );
+        _listSent.clear( );
         _config = new TaskNotifyGruConfig( );
         _config.setIdSpringProvider( ProviderManagerUtil.buildCompleteProviderId( PROVIDER_MANAGER_ID, "provider" ) );
         _config.setMarkerProviders( new ArrayList<>( ) );
@@ -104,6 +107,33 @@ public class TaskNotifyGruTest extends LuteceTestCase
     {
         assertTrue( process( response( NotifyGruResponse.STATUS_RECEIVED ), ID_ALTERNATIVE_STATE ) );
         assertEquals( 1, _listHistory.size( ) );
+    }
+
+    /**
+     * A task saved by 3.0.x with the "closed demand" checkbox unchecked has demand_status = 0, and the upgrade to 3.1.0 leaves it
+     * at 0 (only 1 becomes CLOSED). Until somebody reopens its configuration, the task must send what 3.0.x sent: 3.0.1 built the
+     * demand with demand.setStatusId( config.getDemandStatus( ) ), so the status id 0.
+     */
+    @Test
+    public void testTaskWithoutGenericStatusSendsTheStatusOfVersion30( ) throws ReflectiveOperationException
+    {
+        _config.setDemandStatus( 0 );
+
+        assertTrue( process( response( NotifyGruResponse.STATUS_RECEIVED ), ID_ALTERNATIVE_STATE ) );
+        assertEquals( 1, _listSent.size( ) );
+        assertEquals( 0, _listSent.get( 0 ).getDemand( ).getStatusId( ) );
+    }
+
+    /**
+     * A task migrated from the checked box (1 -> 15) or configured with a generic status sends that status.
+     */
+    @Test
+    public void testTaskWithGenericStatusSendsIt( ) throws ReflectiveOperationException
+    {
+        _config.setDemandStatus( EnumGenericStatus.CLOSED.getStatusId( ) );
+
+        assertTrue( process( response( NotifyGruResponse.STATUS_RECEIVED ), ID_ALTERNATIVE_STATE ) );
+        assertEquals( EnumGenericStatus.CLOSED.getStatusId( ).intValue( ), _listSent.get( 0 ).getDemand( ).getStatusId( ) );
     }
 
     @Test
@@ -201,7 +231,7 @@ public class TaskNotifyGruTest extends LuteceTestCase
         task.setId( 1 );
         task.setAction( action );
         setField( task, "_notifyGruCacheService", new TestCacheService( _config ) );
-        setField( task, "_notifyGruSenderService", new TestNotificationService( response ) );
+        setField( task, "_notifyGruSenderService", new TestNotificationService( response, _listSent ) );
         setField( task, "_resourceHistoryService", stub( IResourceHistoryService.class, ( proxy, method, args ) -> new ResourceHistory( ) ) );
         setField( task, "_taskNotifyGruHistoryService", stub( INotifyGruHistoryService.class, ( proxy, method, args ) -> {
             _listHistory.add( (NotifyGruHistory) args [0] );
@@ -280,15 +310,19 @@ public class TaskNotifyGruTest extends LuteceTestCase
     private static class TestNotificationService extends NotificationService
     {
         private final NotifyGruResponse _response;
+        private final List<Notification> _listSent;
 
-        TestNotificationService( NotifyGruResponse response )
+        TestNotificationService( NotifyGruResponse response, List<Notification> listSent )
         {
             _response = response;
+            _listSent = listSent;
         }
 
         @Override
         public NotifyGruResponse send( Notification notification )
         {
+            _listSent.add( notification );
+
             if ( _response == null )
             {
                 throw new IllegalStateException( "Notifier unavailable" );

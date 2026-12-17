@@ -118,6 +118,32 @@ Pour chaque onglet, vous pouvez utiliser les signets du fournisseur de ressource
          
             </subsection>
             
+            <subsection name="Montée en version 3.1.0 : statut générique de la demande">
+                <p>
+                    La case « Demande close » de la configuration de la tâche est remplacée par la liste obligatoire « Statut générique de la demande »
+                    (les statuts génériques de library-grubusiness : clôturée, payée, à compléter, à payer, en cours, annulée). Le statut est commun
+                    à toutes les notifications de la tâche et il est envoyé dans la demande au notification store.
+                </p>
+                <ul>
+                    <li>Une tâche dont la case était cochée (demand_status = 1) passe à « Clôturée » (15) lors de la montée de version.</li>
+                    <li>Une tâche dont la case était décochée (demand_status = 0) n'a pas de statut générique après la montée de version. Elle fonctionne
+                        sans changement : tant que personne ne choisit de statut, ses notifications partent avec le statut 0, exactement comme en 3.0.x.
+                        Son écran de configuration affiche un avertissement à côté de la liste.</li>
+                    <li>La liste n'est exigée que par l'enregistrement principal de la configuration (Enregistrer / Appliquer). Les autres boutons de l'écran
+                        (ajout ou suppression d'un canal, enregistrement ou annulation de la configuration avancée) fonctionnent avec la liste vide et conservent le statut enregistré.</li>
+                </ul>
+                <p>Tâches sans statut générique après la montée de version (MariaDB, MySQL, PostgreSQL) :</p>
+                <source>
+SELECT w.id_workflow, w.name AS workflow_name, a.id_action, a.name AS action_name, cf.id_task, cf.demand_status
+FROM workflow_task_notify_gru_cf cf
+JOIN workflow_task t ON t.id_task = cf.id_task
+JOIN workflow_action a ON a.id_action = t.id_action
+JOIN workflow_workflow w ON w.id_workflow = a.id_workflow
+WHERE cf.demand_status IS NULL OR cf.demand_status &lt; 1
+ORDER BY w.id_workflow, a.id_action, cf.id_task;
+                </source>
+            </subsection>
+
         </section>
     </body>
 </document>

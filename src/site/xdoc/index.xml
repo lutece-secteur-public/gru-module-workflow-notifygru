@@ -159,6 +159,32 @@ For each tab you can use bookmarks resource provider to enrich dynamically the m
          
             </subsection>
             
+            <subsection name="Upgrade to 3.1.0: generic status of the demand">
+                <p>
+                    The checkbox "Closed demand" of the task configuration is replaced by the required list "Generic status of the demand"
+                    (the generic statuses of library-grubusiness: closed, paid, to complete, to pay, ongoing, canceled). The status is common
+                    to every notification of the task and is sent in the demand to the notification store.
+                </p>
+                <ul>
+                    <li>A task whose box was checked (demand_status = 1) becomes "Closed" (15) during the upgrade.</li>
+                    <li>A task whose box was unchecked (demand_status = 0) has no generic status after the upgrade. It keeps working unchanged:
+                        until someone chooses a status, its notifications are sent with the status 0, exactly as in 3.0.x.
+                        Its configuration screen shows a warning next to the list.</li>
+                    <li>The list is required by the main save of the configuration only (Save / Apply). The other buttons of the screen
+                        (add or remove a channel, save or cancel the advanced configuration) work while the list is empty and keep the stored status.</li>
+                </ul>
+                <p>Tasks with no generic status after the upgrade (MariaDB, MySQL, PostgreSQL):</p>
+                <source>
+SELECT w.id_workflow, w.name AS workflow_name, a.id_action, a.name AS action_name, cf.id_task, cf.demand_status
+FROM workflow_task_notify_gru_cf cf
+JOIN workflow_task t ON t.id_task = cf.id_task
+JOIN workflow_action a ON a.id_action = t.id_action
+JOIN workflow_workflow w ON w.id_workflow = a.id_workflow
+WHERE cf.demand_status IS NULL OR cf.demand_status &lt; 1
+ORDER BY w.id_workflow, a.id_action, cf.id_task;
+                </source>
+            </subsection>
+
         </section>
     </body>
 </document>
