@@ -44,6 +44,9 @@ import javax.servlet.http.HttpServletRequest;
 
 import fr.paris.lutece.plugins.workflowcore.service.provider.ProviderDescription;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
+
+import fr.paris.lutece.plugins.grubusiness.business.web.rs.EnumGenericStatus;
 
 import fr.paris.lutece.plugins.workflow.modules.notifygru.business.TaskNotifyGruConfig;
 import fr.paris.lutece.plugins.workflow.modules.notifygru.service.INotifyGruService;
@@ -306,6 +309,7 @@ public class NotifyGruTaskConfigController
             fillModelWithMailingList( );
             fillModelWithMailPattern( );
             fillModelWithGlobalConfig( );
+            fillModelWithGenericStatus( );
 
             manageNotifyGruMarkersInModel( );
 
@@ -347,6 +351,21 @@ public class NotifyGruTaskConfigController
         {
             fillModelWithProviders( );
             fillModelWithMarkerProviders( );
+        }
+
+        /**
+         * Fills the model with the generic statuses of the demand
+         */
+        private void fillModelWithGenericStatus( )
+        {
+            ReferenceList listGenericStatus = new ReferenceList( );
+
+            for ( EnumGenericStatus status : EnumGenericStatus.values( ) )
+            {
+                listGenericStatus.addItem( String.valueOf( status.getStatusId( ) ), I18nService.getLocalizedString( status.getLabel( ), _request.getLocale( ) ) );
+            }
+
+            _model.put( Constants.MARK_LIST_GENERIC_STATUS, listGenericStatus );
         }
 
         /**
@@ -460,7 +479,6 @@ public class NotifyGruTaskConfigController
      */
     private final class Action
     {
-        private static final String VALUE_CHECKBOX = "on";
         private static final String PARAMETER_ADDED_NOTIFICATION_CONFIG = "added_notification_config";
         private static final String PARAMETER_REMOVE_SEPARATOR = "_";
         private static final int PARAMETER_REMOVE_NOTIFICATION_CONFIG_NAME_PART = 1;
@@ -524,6 +542,7 @@ public class NotifyGruTaskConfigController
                 return strResult;
             }
 
+            fillConfigWithGenericStatus( );
             saveNotificationConfigs( );
             saveConfig( );
 
@@ -547,6 +566,7 @@ public class NotifyGruTaskConfigController
 
             fillConfigWithGlobalConfig( );
             fillConfigWithCrmStatus( );
+            fillConfigWithGenericStatus( );
             saveConfig( );
 
             return null;
@@ -582,6 +602,7 @@ public class NotifyGruTaskConfigController
             notificationConfigAdded.setActive( true );
 
             fillConfigWithCurrentNotificationConfig( notificationConfigAdded );
+            fillConfigWithGenericStatus( );
 
             saveNotificationConfigs( );
             saveConfig( );
@@ -601,6 +622,7 @@ public class NotifyGruTaskConfigController
 
             notificationConfigRemoved.setActive( false );
             notificationConfigRemoved.removeConfig( );
+            fillConfigWithGenericStatus( );
 
             saveConfig( );
 
@@ -684,7 +706,14 @@ public class NotifyGruTaskConfigController
          */
         private String validateSecondStepConfig( )
         {
-            String strErrorUrl = validateOneNotificationConfigIsActive( );
+            String strErrorUrl = validateGenericStatus( );
+
+            if ( !StringUtils.isEmpty( strErrorUrl ) )
+            {
+                return strErrorUrl;
+            }
+
+            strErrorUrl = validateOneNotificationConfigIsActive( );
 
             if ( !StringUtils.isEmpty( strErrorUrl ) )
             {
@@ -699,6 +728,35 @@ public class NotifyGruTaskConfigController
             }
 
             return null;
+        }
+
+        /**
+         * Validates that a generic status is chosen
+         * 
+         * @return the URL of the error page if there is a validation error, {@code null} otherwise
+         */
+        private String validateGenericStatus( )
+        {
+            String strErrorUrl = null;
+
+            if ( findGenericStatus( ) == null )
+            {
+                strErrorUrl = AdminMessageService.getMessageUrl( _request, Constants.MESSAGE_MANDATORY_GENERIC_STATUS, AdminMessage.TYPE_STOP );
+            }
+
+            return strErrorUrl;
+        }
+
+        /**
+         * Finds the generic status chosen in the request
+         * 
+         * @return the generic status, or {@code null} if there is none or if it is unknown
+         */
+        private EnumGenericStatus findGenericStatus( )
+        {
+            int nGenericStatusId = NumberUtils.toInt( _request.getParameter( Constants.PARAMETER_GENERIC_STATUS ), 0 );
+
+            return EnumGenericStatus.getByStatusId( nGenericStatusId );
         }
 
         /**
@@ -830,7 +888,6 @@ public class NotifyGruTaskConfigController
         {
             fillConfigWithProvider( );
             fillConfigWithMarkerProviders( );
-            fillConfigWithDemandStatus( );
         }
 
         /**
@@ -859,13 +916,16 @@ public class NotifyGruTaskConfigController
         }
 
         /**
-         * Fills the configuration with the demand status
+         * Fills the configuration with the generic status of the demand, if a valid one is chosen
          */
-        private void fillConfigWithDemandStatus( )
+        private void fillConfigWithGenericStatus( )
         {
-            int nDemandStatus = ( VALUE_CHECKBOX.equals( _request.getParameter( Constants.PARAMETER_DEMAND_STATUS ) ) ) ? 1 : 0;
+            EnumGenericStatus status = findGenericStatus( );
 
-            _config.setDemandStatus( nDemandStatus );
+            if ( status != null )
+            {
+                _config.setDemandStatus( status.getStatusId( ) );
+            }
         }
 
         /**
