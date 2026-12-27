@@ -89,6 +89,7 @@ public class NotifyHistoryCleanerDaemon extends Daemon
         	{
         		sbLogs.append( "start cleaning notification process "  );
         		_notifyGruHistoryService.cleanHistoryContentByDate(minDateCreation ,WorkflowUtils.getPlugin( ));
+        		countHandled( "notification history(ies) cleaned", nbNotificationToClean );
         		sbLogs.append( "\n" );
         		sbLogs.append( "end cleaning notification process " );
         		sbLogs.append( "\n" );
@@ -103,7 +104,7 @@ public class NotifyHistoryCleanerDaemon extends Daemon
         	  
         }
         
-        LOGGER.info( "runNotifyHistoryCleanerDaemon: {}", sbLogs );
+        LOGGER.debug( "runNotifyHistoryCleanerDaemon: {}", sbLogs );
         
         setLastRunLogs( sbLogs.toString( ) );
         
