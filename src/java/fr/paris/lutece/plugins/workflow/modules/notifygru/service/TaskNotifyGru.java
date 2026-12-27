@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.notifygru.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -295,7 +297,15 @@ public class TaskNotifyGru extends SimpleTask
             {
                 bSuccess = false;
 
-                LOGGER.error( "Unable to send the notification : {}",e.getMessage(),e );
+                if ( e instanceof NotifyGruException )
+                {
+                    // its message may quote the answer of the service
+                    LOGGER.error( "Unable to send the notification of the task {}, resource history {}: {}", getId( ), nIdResourceHistory, RepeatedErrorLog.describe( e ) );
+                }
+                else
+                {
+                    LOGGER.error( "Unable to send the notification of the task {}, resource history {}", getId( ), nIdResourceHistory, e );
+                }
 
                 EventHistory event = new EventHistory( );
 
