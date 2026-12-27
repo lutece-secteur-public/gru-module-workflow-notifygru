@@ -86,7 +86,8 @@ import fr.paris.lutece.portal.business.mailinglist.Recipient;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.mailinglist.AdminMailingListService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.html.HtmlTemplate;
 
 /**
@@ -96,6 +97,7 @@ import fr.paris.lutece.util.html.HtmlTemplate;
 @Named( "workflow-notifygru.taskNotifyGru" )
 public class TaskNotifyGru extends SimpleTask
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The _task notify gru config service. */
     // SERVICES
     @Inject
@@ -162,7 +164,7 @@ public class TaskNotifyGru extends SimpleTask
 
         if ( providerManager == null )
         {
-            AppLogService.error( "Task id {} : Unable to retrieve the provider manager '{}'", this.getId( ), strProviderManagerId );
+            LOGGER.error( "Task id {} : Unable to retrieve the provider manager '{}'", this.getId( ), strProviderManagerId );
             return false;
         }
 
@@ -171,7 +173,7 @@ public class TaskNotifyGru extends SimpleTask
 
         if ( provider == null )
         {
-            AppLogService.error( "Task id {} : Unable to retrieve the provider '{}'", this.getId( ), config.getIdSpringProvider( ) );
+            LOGGER.error( "Task id {} : Unable to retrieve the provider '{}'", this.getId( ), config.getIdSpringProvider( ) );
             return false;
         }
 
@@ -293,7 +295,7 @@ public class TaskNotifyGru extends SimpleTask
             {
                 bSuccess = false;
 
-                AppLogService.error( "Unable to send the notification : {}",e.getMessage(),e );
+                LOGGER.error( "Unable to send the notification : {}",e.getMessage(),e );
 
                 EventHistory event = new EventHistory( );
 

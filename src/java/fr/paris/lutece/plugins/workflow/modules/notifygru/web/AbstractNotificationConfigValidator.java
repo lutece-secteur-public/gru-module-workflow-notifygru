@@ -40,7 +40,8 @@ import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -55,6 +56,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public abstract class AbstractNotificationConfigValidator
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String MARKER_START = "${";
     private final HttpServletRequest _request;
 
@@ -195,7 +197,7 @@ public abstract class AbstractNotificationConfigValidator
         catch( RuntimeException e )
         {
             model.put( Constants.MARK_MESSAGES_ERROR, e.getMessage( ) );
-            AppLogService.error( "Error validating the field with markers : " + e.getMessage( ), e );
+            LOGGER.error( "Error validating the field with markers : " + e.getMessage( ), e );
             return false;
         }
 

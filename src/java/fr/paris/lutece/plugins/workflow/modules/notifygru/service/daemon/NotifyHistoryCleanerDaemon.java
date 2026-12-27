@@ -43,7 +43,8 @@ import fr.paris.lutece.plugins.workflow.modules.notifygru.service.INotifyGruHist
 import fr.paris.lutece.plugins.workflow.modules.notifygru.utils.constants.Constants;
 import fr.paris.lutece.plugins.workflow.utils.WorkflowUtils;
 import fr.paris.lutece.portal.service.daemon.Daemon;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 
 /**
@@ -53,6 +54,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
  */
 public class NotifyHistoryCleanerDaemon extends Daemon
 {
+	private static final Logger LOGGER = LogManager.getLogger( );
 	
 	private INotifyGruHistoryService _notifyGruHistoryService = CDI.current( ).select( INotifyGruHistoryService.class ).get( );
 	private static final String MESSAGE_DAEMON_NAME = "NotifyHistoryCleanerDaemon - ";
@@ -101,7 +103,7 @@ public class NotifyHistoryCleanerDaemon extends Daemon
         	  
         }
         
-        AppLogService.info( "runNotifyHistoryCleanerDaemon: {}", sbLogs );
+        LOGGER.info( "runNotifyHistoryCleanerDaemon: {}", sbLogs );
         
         setLastRunLogs( sbLogs.toString( ) );
         

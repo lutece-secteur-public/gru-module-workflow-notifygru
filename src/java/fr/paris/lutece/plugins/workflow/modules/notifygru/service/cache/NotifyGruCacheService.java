@@ -36,7 +36,8 @@ package fr.paris.lutece.plugins.workflow.modules.notifygru.service.cache;
 import fr.paris.lutece.plugins.workflow.modules.notifygru.business.TaskNotifyGruConfig;
 import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
 import fr.paris.lutece.portal.service.cache.AbstractCacheableService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -46,6 +47,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class NotifyGruCacheService extends AbstractCacheableService<String, TaskNotifyGruConfig>
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The Constant CACHE_NAME. */
     private static final String CACHE_NAME = "workflow.notifyGruConfigCacheService";
 
@@ -86,7 +88,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
         }
         catch( RuntimeException e )
         {
-            AppLogService.error( "Cache get error for key {}", strCacheKey, e );
+            LOGGER.error( "Cache get error for key {}", strCacheKey, e );
         }
 
         if ( config == null )
@@ -98,7 +100,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
             }
             catch( RuntimeException e )
             {
-                AppLogService.error( "Cache put error for key {}", strCacheKey, e );
+                LOGGER.error( "Cache put error for key {}", strCacheKey, e );
             }
         }
 
@@ -121,7 +123,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
         }
         catch( RuntimeException e )
         {
-            AppLogService.error( "Cache remove error for task {}", nidTask, e );
+            LOGGER.error( "Cache remove error for task {}", nidTask, e );
         }
     }
 

@@ -47,7 +47,8 @@ import org.jsoup.Jsoup;
 import fr.paris.lutece.plugins.workflowcore.service.provider.InfoMarker;
 import fr.paris.lutece.portal.service.editor.RichTextContentService;
 import fr.paris.lutece.portal.service.editor.RichTextParsingException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 
 /**
@@ -69,6 +70,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
  */
 public final class NotifyGruMarkers
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** The property declaring the rich markers of notifygru, and the prefix of the properties declared by other modules */
     public static final String PROPERTY_RICH_MARKERS = "workflow-notifygru.markers.rich";
     /** The prefix of the properties declaring the rich markers of one provider, followed by the provider id */
@@ -274,7 +276,7 @@ public final class NotifyGruMarkers
         }
         catch( RichTextParsingException e )
         {
-            AppLogService.error( "Rich marker value written as the text of its HTML: it could not be converted", e );
+            LOGGER.error( "Rich marker value written as the text of its HTML: it could not be converted", e );
             return Jsoup.parse( strValue ).text( );
         }
     }
