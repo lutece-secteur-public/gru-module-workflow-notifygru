@@ -60,7 +60,9 @@ import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruRespon
 import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruException;
 import fr.paris.lutece.plugins.librarynotifygru.services.NotificationService;
 import fr.paris.lutece.plugins.workflow.modules.notifygru.business.TaskNotifyGruConfig;
+import fr.paris.lutece.plugins.workflowcore.business.action.Action;
 import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceHistory;
+import fr.paris.lutece.plugins.workflowcore.business.state.State;
 import fr.paris.lutece.plugins.workflowcore.service.provider.IProvider;
 import fr.paris.lutece.plugins.workflowcore.service.provider.IProviderManager;
 import fr.paris.lutece.plugins.workflowcore.service.provider.ProviderDescription;
@@ -129,6 +131,9 @@ public class TaskNotifyGruLogTest extends LuteceTestCase
 
         TaskNotifyGru task = CDI.current( ).select( TaskNotifyGru.class ).get( );
         task.setId( TASK_ID );
+        Action action = new Action( );
+        action.setAlternativeStateAfter( new State( ) );
+        task.setAction( action );
         set( task, "_taskNotifyGruConfigService", ( proxy, method, args ) -> method.getName( ).equals( "findByPrimaryKey" ) ? config : null );
         set( task, "_resourceHistoryService", ( proxy, method, args ) -> method.getName( ).equals( "findByPrimaryKey" ) ? new ResourceHistory( ) : null );
         set( task, "_taskNotifyGruHistoryService", ( proxy, method, args ) -> {
@@ -161,7 +166,7 @@ public class TaskNotifyGruLogTest extends LuteceTestCase
 
         try
         {
-            task.processTask( RESOURCE_HISTORY_ID, null, Locale.FRENCH );
+            task.processTaskWithResult( 1, "junit", RESOURCE_HISTORY_ID, null, Locale.FRENCH, null );
         }
         finally
         {
