@@ -197,7 +197,8 @@ public abstract class AbstractNotificationConfigValidator
         catch( RuntimeException e )
         {
             model.put( Constants.MARK_MESSAGES_ERROR, e.getMessage( ) );
-            LOGGER.error( "Error validating the field with markers : " + e.getMessage( ), e );
+            // the administrator gets the message; it quotes what was typed
+            LOGGER.debug( "A field with markers is not valid: {}", e.getClass( ).getSimpleName( ) );
             return false;
         }
 
