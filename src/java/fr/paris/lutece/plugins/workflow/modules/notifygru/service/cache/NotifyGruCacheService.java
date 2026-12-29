@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.notifygru.service.cache;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.workflow.modules.notifygru.business.TaskNotifyGruConfig;
 import fr.paris.lutece.plugins.workflowcore.service.config.ITaskConfigService;
 import fr.paris.lutece.portal.service.cache.AbstractCacheableService;
@@ -48,6 +49,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class NotifyGruCacheService extends AbstractCacheableService<String, TaskNotifyGruConfig>
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog CACHE_ERRORS = new RepeatedErrorLog( LOGGER );
     /** The Constant CACHE_NAME. */
     private static final String CACHE_NAME = "workflow.notifyGruConfigCacheService";
 
@@ -88,7 +90,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
         }
         catch( RuntimeException e )
         {
-            LOGGER.error( "Cache get error for key {}", strCacheKey, e );
+            CACHE_ERRORS.error( "get", "The configuration of a notification task cannot be read in the cache, the database is used", e );
         }
 
         if ( config == null )
@@ -100,7 +102,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
             }
             catch( RuntimeException e )
             {
-                LOGGER.error( "Cache put error for key {}", strCacheKey, e );
+                CACHE_ERRORS.error( "put", "The configuration of a notification task cannot be kept in the cache, it is read in the database", e );
             }
         }
 
@@ -123,7 +125,7 @@ public class NotifyGruCacheService extends AbstractCacheableService<String, Task
         }
         catch( RuntimeException e )
         {
-            LOGGER.error( "Cache remove error for task {}", nidTask, e );
+            CACHE_ERRORS.error( "remove", "The configuration of the task " + nidTask + " cannot be removed from the cache, the other instances may keep a stale value", e );
         }
     }
 

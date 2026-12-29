@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.notifygru.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -71,6 +72,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
 public final class NotifyGruMarkers
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog RICH_ERRORS = new RepeatedErrorLog( LOGGER );
     /** The property declaring the rich markers of notifygru, and the prefix of the properties declared by other modules */
     public static final String PROPERTY_RICH_MARKERS = "workflow-notifygru.markers.rich";
     /** The prefix of the properties declaring the rich markers of one provider, followed by the provider id */
@@ -276,7 +278,8 @@ public final class NotifyGruMarkers
         }
         catch( RichTextParsingException e )
         {
-            LOGGER.error( "Rich marker value written as the text of its HTML: it could not be converted", e );
+            // the message may quote the content, which a user typed
+            RICH_ERRORS.errorWithoutMessages( "convert", "A rich marker value is written as the text of its HTML: it could not be converted", e );
             return Jsoup.parse( strValue ).text( );
         }
     }
