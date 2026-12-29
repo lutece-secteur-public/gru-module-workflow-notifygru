@@ -100,6 +100,7 @@ public class TaskNotifyGru extends SimpleTask
 {
     private static final Logger LOGGER = LogManager.getLogger( );
     private static final RepeatedErrorLog NOTHING_SENT = new RepeatedErrorLog( LOGGER );
+    private static final RepeatedErrorLog SENDING_ERRORS = new RepeatedErrorLog( LOGGER );
     /** The _task notify gru config service. */
     // SERVICES
     @Inject
@@ -257,7 +258,7 @@ public class TaskNotifyGru extends SimpleTask
             {
                 // the configuration of the task sends nothing to anybody
                 NOTHING_SENT.warnWithoutException( String.valueOf( getId( ) ), "The task " + getId( ) + " sends no notification: "
-                        + ( config.isActiveOngletBroadcast( ) ? "the broadcast has no recipient" : "no channel is active in its configuration" ), new IllegalStateException( ) );
+                        + ( config.isActiveOngletBroadcast( ) ? "the broadcast found no recipient, neither in its configuration nor in the data of the resource" : "no channel is active in its configuration" ) );
             }
             else
             {
@@ -320,7 +321,9 @@ public class TaskNotifyGru extends SimpleTask
                 bSuccess = false;
 
                 // the messages may quote the notification or the answer of the service: only the stack is written
-                LOGGER.error( "Unable to send the notification of the task {}, resource history {}", getId( ), nIdResourceHistory, RepeatedErrorLog.withoutMessages( e ) );
+                // one line for each resource, the stack is counted: the service may be down for hundreds of them
+                LOGGER.error( "Unable to send the notification of the task {}, resource history {}: {}", getId( ), nIdResourceHistory, RepeatedErrorLog.describe( e ) );
+                SENDING_ERRORS.errorWithoutMessages( "task." + getId( ), "Stack of the last notification of the task " + getId( ) + " not sent", e );
 
                 EventHistory event = new EventHistory( );
 

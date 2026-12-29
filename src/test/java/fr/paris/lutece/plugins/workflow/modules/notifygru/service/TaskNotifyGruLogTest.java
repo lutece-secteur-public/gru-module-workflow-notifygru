@@ -119,7 +119,7 @@ public class TaskNotifyGruLogTest extends LuteceTestCase
      *
      * @param error
      *            the error of the service
-     * @return the line written
+     * @return what is written
      */
     private String process( RuntimeException error ) throws Exception
     {
@@ -174,11 +174,13 @@ public class TaskNotifyGruLogTest extends LuteceTestCase
             logger.removeAppender( appender );
         }
 
-        assertEquals( 1, _listLines.size( ), _listLines.toString( ) );
+        // one line for each resource; the stack is a second line, written the first time and then counted
+        assertEquals( 1, _listLines.stream( ).filter( s -> s.startsWith( "Unable to send the notification" ) ).count( ), _listLines.toString( ) );
+        assertTrue( _listLines.size( ) <= 2, _listLines.toString( ) );
         assertEquals( 1, _nHistories );
         assertTrue( _listLines.get( 0 ).contains( "task " + TASK_ID + ", resource history " + RESOURCE_HISTORY_ID ), _listLines.get( 0 ) );
 
-        return _listLines.get( 0 );
+        return String.join( "\n", _listLines );
     }
 
     private static Field field( String strName ) throws NoSuchFieldException
