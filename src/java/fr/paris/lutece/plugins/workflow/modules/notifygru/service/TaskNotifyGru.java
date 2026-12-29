@@ -166,7 +166,9 @@ public class TaskNotifyGru extends SimpleTask
 
         if ( providerManager == null )
         {
-            LOGGER.error( "Task id {} : Unable to retrieve the provider manager '{}'", this.getId( ), strProviderManagerId );
+            NOTHING_SENT.errorWithoutException( "provider." + getId( ), StringUtils.isBlank( strProviderManagerId )
+                    ? "The task " + getId( ) + " is not configured: nobody is notified (resource history " + nIdResourceHistory + ")"
+                    : "The task " + getId( ) + " cannot find its provider manager '" + strProviderManagerId + "': nobody is notified (resource history " + nIdResourceHistory + ")" );
             return false;
         }
 
@@ -175,9 +177,11 @@ public class TaskNotifyGru extends SimpleTask
 
         if ( provider == null )
         {
-            LOGGER.error( "Task id {} : Unable to retrieve the provider '{}'", this.getId( ), config.getIdSpringProvider( ) );
+            NOTHING_SENT.errorWithoutException( "provider." + getId( ), "The task " + getId( ) + " cannot find its provider '" + config.getIdSpringProvider( )
+                    + "': nobody is notified (resource history " + nIdResourceHistory + ")" );
             return false;
         }
+        NOTHING_SENT.end( "provider." + getId( ) );
 
         NotifyGruHistory notifyGruHistory = new NotifyGruHistory( );
         notifyGruHistory.setIdTask( this.getId( ) );
@@ -280,6 +284,9 @@ public class TaskNotifyGru extends SimpleTask
                     EventHistory event = new EventHistory( );
 
                     event.setStatus( NotifyGruResponse.STATUS_ERROR );
+                    // the message of the service stays in the history: it may quote the notification
+                    NOTHING_SENT.errorWithoutException( "refused." + getId( ), "The notification of the task " + getId( ) + " was refused by the service, status "
+                            + ( bHasErrors ? response.getErrors( ).get( 0 ).getStatus( ) : response.getStatus( ) ) + " (resource history " + nIdResourceHistory + ")" );
 
                     if ( bHasErrors )
                     {
