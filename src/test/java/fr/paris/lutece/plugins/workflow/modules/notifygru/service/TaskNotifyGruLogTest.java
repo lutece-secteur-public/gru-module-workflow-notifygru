@@ -108,8 +108,9 @@ public class TaskNotifyGruLogTest extends LuteceTestCase
     @Test
     public void testOtherErrorKeepsItsStackTrace( ) throws Exception
     {
-        String strLine = process( new IllegalStateException( "junit other error" ) );
-        assertTrue( strLine.contains( "junit other error" ), strLine );
+        String strLine = process( new IllegalStateException( MARKER ) );
+        assertFalse( strLine.contains( MARKER ), strLine );
+        assertTrue( strLine.contains( "IllegalStateException" ), strLine );
         assertTrue( strLine.contains( "\tat " ), strLine );
     }
 

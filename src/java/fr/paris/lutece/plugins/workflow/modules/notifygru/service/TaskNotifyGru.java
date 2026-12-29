@@ -34,7 +34,6 @@
 package fr.paris.lutece.plugins.workflow.modules.notifygru.service;
 
 import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
-import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -100,6 +99,7 @@ import fr.paris.lutece.util.html.HtmlTemplate;
 public class TaskNotifyGru extends SimpleTask
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog NOTHING_SENT = new RepeatedErrorLog( LOGGER );
     /** The _task notify gru config service. */
     // SERVICES
     @Inject
@@ -246,6 +246,21 @@ public class TaskNotifyGru extends SimpleTask
             }
         }
 
+        if ( bNotifEmpty )
+        {
+            boolean bUserChannel = config.isActiveOngletEmail( ) || config.isActiveOngletGuichet( ) || config.isActiveOngletSMS( );
+            if ( config.isActiveOngletBroadcast( ) || !bUserChannel )
+            {
+                // the configuration of the task sends nothing to anybody
+                NOTHING_SENT.warnWithoutException( String.valueOf( getId( ) ), "The task " + getId( ) + " sends no notification: "
+                        + ( config.isActiveOngletBroadcast( ) ? "the broadcast has no recipient" : "no channel is active in its configuration" ), new IllegalStateException( ) );
+            }
+            else
+            {
+                LOGGER.debug( "Task {}, resource history {}: nothing sent, the user has no contact for the active channels", getId( ), nIdResourceHistory );
+            }
+        }
+
         // crm status id
         notifyGruHistory.setCrmStatusId( config.getCrmStatusId( ) );
 
@@ -297,15 +312,8 @@ public class TaskNotifyGru extends SimpleTask
             {
                 bSuccess = false;
 
-                if ( e instanceof NotifyGruException )
-                {
-                    // its message may quote the answer of the service
-                    LOGGER.error( "Unable to send the notification of the task {}, resource history {}: {}", getId( ), nIdResourceHistory, RepeatedErrorLog.describe( e ) );
-                }
-                else
-                {
-                    LOGGER.error( "Unable to send the notification of the task {}, resource history {}", getId( ), nIdResourceHistory, e );
-                }
+                // the messages may quote the notification or the answer of the service: only the stack is written
+                LOGGER.error( "Unable to send the notification of the task {}, resource history {}", getId( ), nIdResourceHistory, RepeatedErrorLog.withoutMessages( e ) );
 
                 EventHistory event = new EventHistory( );
 
